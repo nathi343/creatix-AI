@@ -9,6 +9,8 @@ yarn-error.log*
 # Environment files
 .env
 .env.*
+!.env.example
+!server/.env.example
 
 # Uploads and generated files
 server/uploads/
