@@ -7,6 +7,9 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+const port = process.env.PORT || 3000;
+const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/creatix-ai';
+const clientDir = path.join(__dirname, '../client');
 
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -14,10 +17,9 @@ if (!fs.existsSync(uploadsDir)) {
 }
 const server = createServer(app);
 const io = new Server(server);
-const port = 3000;
 
 // Connect to MongoDB
-mongoose.connect('mongodb://localhost:27017/creatix-ai', {
+mongoose.connect(mongoUri, {
     useNewUrlParser: true,
     useUnifiedTopology: true
 }).then(async () => {
@@ -39,12 +41,15 @@ mongoose.connect('mongodb://localhost:27017/creatix-ai', {
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../client')));
+app.use(express.static(clientDir));
 app.use('/uploads', express.static(uploadsDir));
 
 // Routes
 const apiRoutes = require('./routes/api');
 app.use('/api', apiRoutes);
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
 
 // Socket.io for chat
 io.on('connection', (socket) => {
@@ -65,6 +70,10 @@ io.on('connection', (socket) => {
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);
     });
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(clientDir, 'index.html'));
 });
 
 server.listen(port, () => {

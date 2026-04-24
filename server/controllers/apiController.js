@@ -17,6 +17,7 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 const normalizePath = (filePath) => filePath.split(path.sep).join('/');
+const appUrl = process.env.APP_URL || `http://localhost:${process.env.PORT || 3000}`;
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadsDir),
@@ -73,7 +74,7 @@ exports.forgotPassword = async (req, res) => {
         user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
         await user.save();
 
-        const resetUrl = `http://localhost:3000/reset-password/${resetToken}`;
+        const resetUrl = `${appUrl}/reset-password/${resetToken}`;
         const mailOptions = {
             from: process.env.EMAIL_USER || 'your-email@gmail.com',
             to: email,
